@@ -1,0 +1,46 @@
+
+name: Build FocusTrack Web
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FocusTrack-project.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p project
+          unzip -q -o FocusTrack-project.zip -d project
+          test -f project/FocusTrack-Telegram-Netlify-Fixed/pubspec.yaml
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Flutter Web
+        working-directory: project/FocusTrack-Telegram-Netlify-Fixed
+        run: |
+          flutter --version
+          flutter pub get
+          flutter build web --release
+
+      - name: Upload Web Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusTrack-Web-build
+          path: project/FocusTrack-Telegram-Netlify-Fixed/build/web/
+          if-no-files-found: error
